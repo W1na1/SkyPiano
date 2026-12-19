@@ -6,6 +6,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Point
@@ -91,6 +92,35 @@ class FloatingService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    /** 横竖屏切换后把悬浮条/悬浮球重新夹回屏幕范围内，避免跑到屏幕外拖不回来 */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val screen = screenSize()
+        barView?.let { bar ->
+            val maxX = (screen.x - bar.width).coerceAtLeast(0)
+            val maxY = (screen.y - bar.height).coerceAtLeast(0)
+            val nx = barParams.x.coerceIn(0, maxX)
+            val ny = barParams.y.coerceIn(0, maxY)
+            if (nx != barParams.x || ny != barParams.y) {
+                barParams.x = nx
+                barParams.y = ny
+                runCatching { windowManager.updateViewLayout(bar, barParams) }
+            }
+        }
+        ballView?.let { ball ->
+            val size = dp(BALL_DP)
+            val maxX = (screen.x - size).coerceAtLeast(0)
+            val maxY = (screen.y - size).coerceAtLeast(0)
+            val nx = ballParams.x.coerceIn(0, maxX)
+            val ny = ballParams.y.coerceIn(0, maxY)
+            if (nx != ballParams.x || ny != ballParams.y) {
+                ballParams.x = nx
+                ballParams.y = ny
+                runCatching { windowManager.updateViewLayout(ball, ballParams) }
+            }
+        }
+    }
 
     override fun onDestroy() {
         scope.cancel()
