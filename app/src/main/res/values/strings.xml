@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">光遇自动弹琴</string>
+    <string name="accessibility_label">光遇自动弹琴</string>
+    <string name="accessibility_desc">用于在光遇中自动弹奏钢琴：开启后，应用会按照乐谱向屏幕发送点击手势。仅在自动弹奏与键位测试时使用，不会读取任何屏幕内容。</string>
+</resources>
